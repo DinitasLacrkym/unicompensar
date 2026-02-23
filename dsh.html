@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard CEO UCompensar — Ingeniería de Software</title>
+  <style>
+    :root{
+      /* ====== UI UCompensar (BLANCO + NARANJA) ====== */
+      --uc-green:#ff6a00;       /* ACENTO NARANJA */
+      --uc-green-2:#ff8a3d;     /* naranja suave */
+      --uc-blue:#123A74;
+      --uc-blue-2:#0C2B55;
+
+      --uc-light:#ffffff;       /* fondo base */
+      --uc-ink:#0b1a33;         /* texto principal */
+      --bg:#ffffff;             /* fondo general */
+      --panel:#ffffff;          /* paneles */
+      --line:rgba(15, 23, 42, .12);
+      --muted:#5b6475;
+
+      --good:#16a34a;
+      --warn:#f59e0b;
+      --risk:#dc2626;
+      --info:#ff6a00;           /* info en naranja */
+
+      --shadow:0 10px 28px rgba(2,6,23,.10);
+      --radius:20px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--uc-ink);
+      background: var(--bg);
+    }
+
+    .wrap{max-width:1320px; margin:0 auto; padding:18px 16px 36px;}
+
+    /* ====== BARRA SUPERIOR NARANJA ====== */
+    body::before{
+      content:"";
+      position:fixed;
+      top:0; left:0; right:0;
+      height:10px;
+      background:linear-gradient(90deg, var(--uc-green), var(--uc-green-2));
+      z-index:99999;
+    }
+
+    .brandbar{
+      display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .brand-left{display:flex; align-items:center; gap:12px; min-width:0}
+
+    /* Logo institucional pequeño */
+    .logo-box{
+      width:170px; height:44px; border-radius:14px;
+      background:#ffffff;
+      border:1px solid var(--line);
+      display:flex; align-items:center; justify-content:center;
+      overflow:hidden; box-shadow:var(--shadow);
+    }
+    .logo-box.small{width:150px;height:46px}
+    .logo-box img{
+      width:92%;
+      height:92%;
+      object-fit:contain;
+      display:block;
+    }
+    .logo-fallback{
+      width:100%; height:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+      color:var(--uc-ink); font-weight:800; letter-spacing:.2px; font-size:14px;
+      background:linear-gradient(90deg, rgba(255,106,0,.10), rgba(255,138,61,.08));
+    }
+    .logo-fallback .mark{
+      width:20px; height:20px; border-radius:6px;
+      background:linear-gradient(135deg, var(--uc-green), var(--uc-green-2));
+      box-shadow:0 0 0 4px rgba(2,6,23,.04);
+    }
+
+    .brand-title h1{margin:0; font-size:22px; line-height:1.05}
+    .brand-title p{margin:4px 0 0; color:var(--muted); font-size:12px}
+
+    .brand-right{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+
+    /* Ocultar logo secundario derecho */
+    .brand-right .logo-box.small{display:none !important;}
+
+    .tag{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:9px 12px; border-radius:999px; border:1px solid rgba(255,106,0,.22);
+      background:rgba(255,106,0,.06); box-shadow:var(--shadow);
+      font-size:12px; color:#334155;
+    }
+    .tag b{color:var(--uc-ink)}
+    .dot{width:9px;height:9px;border-radius:50%; background:var(--info); box-shadow:0 0 0 4px rgba(255,106,0,.10)}
+    .dot.good{background:var(--good); box-shadow:0 0 0 4px rgba(22,163,74,.10)}
+    .dot.warn{background:var(--warn); box-shadow:0 0 0 4px rgba(245,158,11,.10)}
+    .dot.risk{background:var(--risk); box-shadow:0 0 0 4px rgba(220,38,38,.10)}
+
+    /* ====== OBJETIVOS (nuevo bloque superior) ====== */
+    .objectives{
+      margin:10px 0 14px;
+      border:1px solid var(--line);
+      border-top:6px solid var(--uc-green);
+      border-radius:22px;
+      background:#ffffff;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .objectives-head{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      padding:14px 16px 10px;
+      background:linear-gradient(90deg, rgba(255,106,0,.10), rgba(255,138,61,.06));
+      border-bottom:1px solid rgba(15, 23, 42, .08);
+    }
+    .objectives-head h2{
+      margin:0;
+      font-size:15px;
+      color:var(--uc-ink);
+      letter-spacing:.2px;
+    }
+    .objectives-head p{margin:6px 0 0; color:var(--muted); font-size:12px; line-height:1.35}
+    .objective-grid{
+      padding:12px 14px 14px;
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0,1fr));
+      gap:12px;
+    }
+    .objective-card{
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px 12px 10px;
+      box-shadow:0 8px 18px rgba(2,6,23,.06);
+      position:relative;
+      overflow:hidden;
+    }
+    .objective-card::after{
+      content:"";
+      position:absolute;
+      right:-30px; bottom:-42px;
+      width:140px; height:140px;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(255,106,0,.18), transparent 70%);
+      pointer-events:none;
+    }
+    .objective-top{
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+    }
+    .objective-num{
+      width:34px; height:34px;
+      border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:900;
+      color:#0b1a33;
+      background:rgba(255,106,0,.12);
+      border:1px solid rgba(255,106,0,.25);
+      flex:0 0 auto;
+    }
+    .objective-title{
+      margin:0;
+      font-weight:850;
+      font-size:13px;
+      line-height:1.25;
+      color:var(--uc-ink);
+    }
+    .objective-desc{
+      margin:8px 0 8px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.4;
+    }
+    .objective-points{
+      margin:0;
+      padding-left:16px;
+      color:#334155;
+      font-size:12px;
+      line-height:1.45;
+    }
+    .objective-points li{margin:4px 0}
+    .objective-points b{color:var(--uc-ink)}
+    .objective-chiprow{
+      margin-top:10px;
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px; font-size:11px;
+      padding:6px 8px; border-radius:999px; border:1px solid rgba(255,106,0,.22);
+      background:rgba(255,106,0,.06); color:#334155;
+    }
+
+    .hero{
+      display:grid; grid-template-columns:1.2fr .8fr; gap:14px; margin-bottom:14px;
+    }
+    .hero-card{
+      border:1px solid var(--line);
+      background:#ffffff;
+      border-radius:22px; padding:16px; box-shadow:var(--shadow);
+      position:relative; overflow:hidden;
+      border-top:5px solid var(--uc-green);
+    }
+    .hero-card::after{
+      content:""; position:absolute; inset:auto -60px -80px auto; width:220px; height:220px; border-radius:50%;
+      background:radial-gradient(circle, rgba(255,106,0,.14), transparent 70%);
+      pointer-events:none;
+    }
+    .hero-title{display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap}
+    .hero-title h2{margin:0; font-size:17px; color:var(--uc-ink)}
+    .hero-title p{margin:6px 0 0; color:var(--muted); font-size:12px}
+    .hero-actions{display:flex; gap:8px; flex-wrap:wrap}
+    .btn{
+      cursor:pointer; border:1px solid var(--line); color:var(--uc-ink);
+      background:#ffffff; border-radius:12px; padding:9px 12px; font-size:12px; font-weight:700;
+      box-shadow:0 8px 18px rgba(2,6,23,.06);
+    }
+    .btn:hover{background:rgba(255,106,0,.05)}
+    .btn.primary{
+      background:rgba(255,106,0,.12);
+      border-color:rgba(255,106,0,.45);
+      color:var(--uc-ink);
+    }
+    .btn.success{background:rgba(22,163,74,.10); border-color:rgba(22,163,74,.25)}
+    .btn.warn{background:rgba(245,158,11,.10); border-color:rgba(245,158,11,.25)}
+
+    .hero-grid{display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; margin-top:14px}
+    .mini{
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:16px; padding:12px;
+      box-shadow:0 8px 18px rgba(2,6,23,.06);
+    }
+    .mini h4{margin:0; color:var(--muted); font-size:12px; font-weight:600}
+    .mini .v{margin-top:8px; font-weight:800; font-size:26px; line-height:1; color:var(--uc-ink)}
+    .mini .s{margin-top:6px; color:var(--muted); font-size:12px}
+    .mini .bchip{
+      margin-top:8px; display:inline-flex; align-items:center; gap:8px;
+      font-size:11px; padding:7px 9px; border-radius:999px;
+      background:rgba(255,106,0,.06); border:1px solid rgba(255,106,0,.22);
+      color:#334155
+    }
+    .mini .bchip b{color:var(--uc-ink)}
+
+    .men-strip{
+      margin-top:14px;
+      display:grid; grid-template-columns: 1.05fr .95fr; gap:12px;
+    }
+
+    .traffic{
+      border:1px solid var(--line);
+      border-radius:16px; padding:12px;
+      background:#ffffff;
+      box-shadow:0 8px 18px rgba(2,6,23,.06);
+      border-top:5px solid var(--uc-green);
+    }
+    .traffic-head{display:flex; justify-content:space-between; gap:8px; align-items:center}
+    .traffic-head h3{margin:0; font-size:13px; color:var(--uc-ink)}
+    .traffic-head .score{font-family:var(--mono); font-size:12px; color:var(--muted)}
+    .lights{margin-top:12px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+    .signal{
+      display:flex; align-items:center; gap:12px;
+      background:#ffffff; border:1px solid var(--line);
+      border-radius:14px; padding:10px 12px;
+      box-shadow:0 8px 18px rgba(2,6,23,.06);
+    }
+    .tower{
+      width:42px; border-radius:14px; padding:8px 8px;
+      background:rgba(2,6,23,.02); border:1px solid var(--line);
+      display:flex; flex-direction:column; gap:7px;
+    }
+    .lamp{
+      width:24px; height:24px; border-radius:50%;
+      background:#e5e7eb;
+      border:1px solid rgba(15, 23, 42, .10);
+      opacity:1;
+      margin:0 auto;
+      box-shadow: inset 0 -5px 10px rgba(0,0,0,.08);
+    }
+    .lamp.on.green{background:var(--good); opacity:1; box-shadow:0 0 16px rgba(22,163,74,.30)}
+    .lamp.on.yellow{background:var(--warn); opacity:1; box-shadow:0 0 16px rgba(245,158,11,.30)}
+    .lamp.on.red{background:var(--risk); opacity:1; box-shadow:0 0 16px rgba(220,38,38,.30)}
+    .signal-meta b{font-size:15px; color:var(--uc-ink)}
+    .signal-meta p{margin:4px 0 0; font-size:12px; color:var(--muted)}
+
+    .priority-card{
+      border:1px solid var(--line);
+      border-radius:16px; padding:12px;
+      background:#ffffff;
+      box-shadow:0 8px 18px rgba(2,6,23,.06);
+      border-top:5px solid var(--uc-green);
+    }
+    .priority-card h3{margin:0; color:var(--uc-ink); font-size:13px}
+    .priority-card .hint{margin:6px 0 8px; color:var(--muted); font-size:12px}
+    .priority-list{display:flex; flex-direction:column; gap:9px}
+    .priority-item{
+      border:1px solid var(--line); border-radius:14px; padding:10px;
+      background:#ffffff;
+      box-shadow:0 8px 18px rgba(2,6,23,.06);
+    }
+    .priority-item .top{display:flex; justify-content:space-between; gap:8px; align-items:flex-start}
+    .priority-item .rank{
+      display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:8px;
+      font-weight:800; font-size:12px;
+      background:rgba(255,106,0,.10); border:1px solid rgba(255,106,0,.22)
+    }
+    .priority-item .name{font-size:12.5px; font-weight:700; line-height:1.25; color:var(--uc-ink)}
+    .priority-item .score{font-family:var(--mono); font-size:12px; color:var(--muted)}
+    .priority-meta{margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+    .bar{height:8px; border-radius:999px; background:rgba(2,6,23,.04); border:1px solid rgba(2,6,23,.06); overflow:hidden; margin-top:8px}
+    .bar > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--uc-green), var(--uc-green-2))}
+
+    .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:14px}
+    .card{
+      border:1px solid var(--line);
+      border-radius:20px; padding:14px;
+      background:#ffffff;
+      box-shadow:var(--shadow);
+      min-width:0;
+      border-top:5px solid var(--uc-green);
+    }
+    .span-4{grid-column:span 4}
+    .span-5{grid-column:span 5}
+    .span-7{grid-column:span 7}
+    .span-8{grid-column:span 8}
+    .toprow{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap}
+    .card h3{margin:0; color:var(--uc-ink); font-size:13px}
+    .chartBox{height:220px}
+    .chartLegend{display:flex; gap:10px; flex-wrap:wrap; margin-top:8px}
+    .legendItem{display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted)}
+    .sw{width:10px;height:10px;border-radius:3px;background:var(--info)}
+    .sw.good{background:var(--good)}
+    .sw.warn{background:var(--warn)}
+
+    .scoreRow{display:grid; grid-template-columns: 190px 1fr 74px; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--line)}
+    .scoreRow:first-child{border-top:0}
+    .scoreRow .label{font-size:13px; font-weight:650; color:var(--uc-ink)}
+    .scoreRow .pct{text-align:right; font-family:var(--mono); color:var(--muted); font-size:12px}
+    .status{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,106,0,.22);
+      background:rgba(255,106,0,.06);
+      color:#334155; font-size:12px;
+    }
+    .status i{width:8px;height:8px;border-radius:50%; background:var(--info)}
+    .status.good i{background:var(--good)}
+    .status.warn i{background:var(--warn)}
+    .status.risk i{background:var(--risk)}
+    .scoreHint,.muted{color:var(--muted)}
+    .small{font-size:12px}
+
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:10px 8px; border-bottom:1px solid var(--line); font-size:12px; vertical-align:top}
+    th{text-align:left; color:var(--muted)}
+    tr:last-child td{border-bottom:0}
+
+    .inputRow{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px}
+    .inputRow label{font-size:12px; color:var(--muted)}
+    .inputRow input{
+      background:#ffffff;
+      border:1px solid var(--line);
+      border-radius:12px; padding:9px 11px; color:var(--uc-ink); outline:none; font-size:12px;
+      min-width:160px;
+      box-shadow:0 8px 18px rgba(2,6,23,.06);
+    }
+    .callout{
+      margin-top:10px; border:1px solid var(--line); border-radius:14px; padding:10px 12px;
+      background:#ffffff; font-size:12px; color:var(--muted); line-height:1.35;
+      box-shadow:0 8px 18px rgba(2,6,23,.06);
+    }
+    code{font-family:var(--mono)}
+    .footer{margin-top:8px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+
+    .logo-tools{margin-top:10px; display:flex; gap:8px; flex-wrap:wrap}
+    .logo-tools .btn{padding:8px 10px; font-size:11px}
+    .toast{
+      position:fixed; right:14px; bottom:14px; z-index:9999;
+      background:#ffffff; color:var(--uc-ink); border:1px solid var(--line);
+      border-radius:12px; padding:10px 12px; box-shadow:var(--shadow); font-size:12px;
+      max-width:360px; opacity:0; transform:translateY(8px); pointer-events:none;
+      transition:opacity .18s ease, transform .18s ease;
+    }
+    .toast.show{opacity:1; transform:translateY(0)}
+    .presentation-mode .wrap{max-width:100%; padding:10px 10px 16px}
+    .presentation-mode .hero{grid-template-columns:1fr; margin-bottom:10px}
+    .presentation-mode .hero > .hero-card:last-child{display:none}
+    .presentation-mode .brand-title h1{font-size:24px}
+    .presentation-mode .brand-title p{font-size:13px}
+    .presentation-mode .mini .v{font-size:30px}
+    .presentation-mode .card, .presentation-mode .hero-card{border-radius:18px}
+    .presentation-mode .callout, .presentation-mode .inputRow{display:none}
+    .presentation-mode .brand-right .logo-box.small{display:none}
+    .presentation-mode .tag{font-size:11px}
+    .presentation-pill{
+      display:none; position:fixed; left:12px; bottom:12px; z-index:9998;
+      padding:8px 10px; border-radius:999px; border:1px solid rgba(255,106,0,.22);
+      background:#ffffff; color:#334155; font-size:11px;
+      box-shadow:var(--shadow);
+    }
+    .presentation-mode .presentation-pill{display:inline-flex; align-items:center; gap:8px}
+
+    @media (max-width:1120px){
+      .objective-grid{grid-template-columns:1fr}
+      .hero{grid-template-columns:1fr}
+      .hero-grid{grid-template-columns:repeat(2,1fr)}
+      .men-strip{grid-template-columns:1fr}
+      .span-4,.span-5,.span-7,.span-8{grid-column:span 12}
+    }
+    @media (max-width:680px){
+      .hero-grid{grid-template-columns:1fr}
+      .scoreRow{grid-template-columns:1fr; gap:8px}
+      .scoreRow .pct{text-align:left}
+      .logo-box{width:170px}
+      .logo-box.small{width:120px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="dashboardCaptureRoot">
+
+    <!-- BRAND BAR -->
+    <div class="brandbar">
+      <div class="brand-left">
+        <div class="logo-box" id="logoPrimaryBox">
+          <div class="logo-fallback" id="logoPrimaryFallback"><span class="mark"></span><span>UCompensar</span></div>
+        </div>
+        <div class="brand-title">
+          <h1>Fundación Universitaria Compensar— Ingeniería de Software</h1>
+          <p id="subtitleBrand">Vista ejecutiva con KPIs, semáforo MEN, WAR ROOM y ranking de prioridades</p>
+        </div>
+      </div>
+      <div class="brand-right">
+        <div class="logo-box small" id="logoSecondaryBox">
+          <div class="logo-fallback" id="logoSecondaryFallback"><span class="mark"></span><span>Software</span></div>
+        </div>
+        <div class="tag"><span class="dot"></span><span id="asof">Corte: —</span></div>
+        <div class="tag"><span class="dot warn"></span><span><b>WAR ROOM MEN</b> activo</span></div>
+      </div>
+    </div>
+
+    <!-- OBJETIVOS ESTRATÉGICOS (nuevo bloque superior) -->
+    <section class="objectives" aria-label="Objetivos Estratégicos del Programa">
+      <div class="objectives-head">
+        <div>
+          <h2>Objetivos estratégicos del programa (horizonte 36 meses)</h2>
+          <p>Marco de dirección para renovación MEN, mejora de trayectoria estudiantil y diferenciación del portafolio con foco en empleabilidad.</p>
+        </div>
+        <div class="tag" title="Horizonte de gestión"><span class="dot"></span><span><b>Roadmap:</b> 36 meses</span></div>
+      </div>
+
+      <div class="objective-grid">
+        <article class="objective-card">
+          <div class="objective-top">
+            <div class="objective-num">1</div>
+            <h3 class="objective-title">Aseguramiento de calidad para renovación MEN y base de acreditación</h3>
+          </div>
+          <p class="objective-desc">
+            En <b>36 meses</b>, consolidar un sistema de aseguramiento de la calidad del programa (académico, curricular y de evidencia) que permita:
+          </p>
+          <ul class="objective-points">
+            <li><b>Superar con solidez</b> la visita MEN (renovación y transición a 8 semestres).</li>
+            <li><b>Dejar instaladas</b> las condiciones iniciales de acreditación.</li>
+            <li>Operar un esquema de <b>mejora continua trimestral</b> basado en evidencias.</li>
+          </ul>
+          <div class="objective-chiprow">
+            <span class="chip"><span class="dot warn"></span>MEN</span>
+            <span class="chip"><span class="dot"></span>Aseguramiento</span>
+            <span class="chip"><span class="dot good"></span>Mejora continua</span>
+          </div>
+        </article>
+
+        <article class="objective-card">
+          <div class="objective-top">
+            <div class="objective-num">2</div>
+            <h3 class="objective-title">Mejorar trayectoria estudiantil y resultados académicos</h3>
+          </div>
+          <p class="objective-desc">
+            Incrementar la permanencia, el éxito académico y el logro de resultados de aprendizaje por cohorte mediante:
+          </p>
+          <ul class="objective-points">
+            <li><b>Analítica académica</b> para alertas tempranas y seguimiento por cohorte.</li>
+            <li><b>Intervención</b> en cursos críticos (reprobación, deserción y cuello de botella).</li>
+            <li><b>Acompañamiento</b> docente-estudiantil con acciones focalizadas.</li>
+          </ul>
+          <div class="objective-chiprow">
+            <span class="chip"><span class="dot good"></span>Permanencia</span>
+            <span class="chip"><span class="dot"></span>Resultados de aprendizaje</span>
+            <span class="chip"><span class="dot warn"></span>Cursos críticos</span>
+          </div>
+        </article>
+
+        <article class="objective-card">
+          <div class="objective-top">
+            <div class="objective-num">3</div>
+            <h3 class="objective-title">Diferenciación y crecimiento del portafolio (ruta de valor y empleabilidad)</h3>
+          </div>
+          <p class="objective-desc">
+            Diseñar y poner en marcha una ruta de especialización (tecnológica + profesional) alineada al ADN del programa
+            (software, calidad, arquitectura, cloud, agile) para fortalecer:
+          </p>
+          <ul class="objective-points">
+            <li><b>Continuidad formativa</b> (trayectoria y escalamiento).</li>
+            <li><b>Inserción laboral</b> y empleabilidad.</li>
+            <li><b>Relación con empresas</b> y reputación académica del programa.</li>
+          </ul>
+          <div class="objective-chiprow">
+            <span class="chip"><span class="dot"></span>Ruta de valor</span>
+            <span class="chip"><span class="dot good"></span>Empleabilidad</span>
+            <span class="chip"><span class="dot warn"></span>Empresas</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-card">
+        <div class="hero-title">
+          <div>
+            <h2>Resumen ejecutivo de dirección</h2>
+            <p>Seguimiento del programa, preparación MEN y priorización de acciones para acreditación.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn primary" id="refreshBtn">Actualizar vista</button>
+            <button class="btn" id="themeBtn">Alternar contraste</button>
+            <button class="btn success" id="presentBtn">Modo presentación</button>
+            <button class="btn warn" id="exportPngBtn">Exportar PNG</button>
+          </div>
+        </div>
+
+        <div class="hero-grid">
+          <div class="mini">
+            <h4>Estudiantes activos</h4>
+            <div class="v" id="kpiStudents">—</div>
+            <div class="s">Matrícula total</div>
+            <div class="bchip"><span class="dot good"></span><span><b id="kpiRetention">—</b> retención</span></div>
+          </div>
+          <div class="mini">
+            <h4>Docentes</h4>
+            <div class="v" id="kpiFaculty">—</div>
+            <div class="s">Total planta + cátedra</div>
+            <div class="bchip"><span class="dot"></span><span>Mix TC / MT / HC</span></div>
+          </div>
+          <div class="mini">
+            <h4>Ratio Est/Doc</h4>
+            <div class="v" id="kpiRatio">—</div>
+            <div class="s">Carga académica</div>
+            <div class="bchip"><span class="dot" id="ratioDot"></span><span id="ratioLabel">—</span></div>
+          </div>
+          <div class="mini">
+            <h4>Acreditación (meta 3 años)</h4>
+            <div class="v" id="kpiAccProgress">—</div>
+            <div class="s">Avance global</div>
+            <div class="bchip"><span class="dot warn"></span><span><b id="criticalCount">—</b> frentes críticos</span></div>
+          </div>
+        </div>
+
+        <div class="men-strip">
+          <div class="traffic">
+            <div class="traffic-head">
+              <h3>Semáforo MEN</h3>
+              <div class="score">Score MEN: <b id="menScore">—</b>/100</div>
+            </div>
+            <div class="lights">
+              <div class="signal">
+                <div class="tower" aria-label="Semáforo MEN">
+                  <div class="lamp" id="lampRed"></div>
+                  <div class="lamp" id="lampYellow"></div>
+                  <div class="lamp" id="lampGreen"></div>
+                </div>
+                <div class="signal-meta">
+                  <b id="menStateLabel">—</b>
+                  <p id="menStateReason">Evaluando…</p>
+                </div>
+              </div>
+              <div class="tag"><span class="dot warn"></span><span>Visita MEN: <b id="menDate">—</b></span></div>
+              <div class="tag"><span class="dot"></span><span>Faltan <b id="menDays">—</b> días</span></div>
+              <div class="tag"><span class="dot risk"></span><span>Riesgos abiertos: <b id="riskCount">—</b></span></div>
+            </div>
+          </div>
+
+          <div class="priority-card">
+            <h3>Ranking de prioridades (Top 5)</h3>
+            <div class="hint">Ordenado por criticidad (estado + brecha + proximidad MEN).</div>
+            <div class="priority-list" id="priorityList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-title">
+          <div>
+            <h2>Conexión de datos (SharePoint / JSON)</h2>
+            <p>El HTML lee <code>dashboard-data.json</code> y se refresca automáticamente.</p>
+          </div>
+        </div>
+
+        <div class="inputRow">
+          <label>Edición rápida local:</label>
+          <input id="inpStudents" type="number" min="0" placeholder="Estudiantes">
+          <input id="inpFaculty" type="number" min="0" placeholder="Docentes">
+          <input id="inpMen" type="date">
+          <button class="btn" id="applyBtn">Aplicar</button>
+        </div>
+
+       <div class="callout">
+          <b>Estado de datos:</b> <span id="dataStatus">—</span><br>
+          <b>Fuente:</b> <code id="dataUrlView">dashboard-data.json</code><br>
+          <b>Refresh:</b> cada 60s (editable)
+        </div>
+
+       <!-- <div class="callout">
+          <b>Logos:</b> puedes apuntar a URLs o rutas internas en la configuración <code>BRAND</code> del HTML.<br>
+          Si no hay logo, se muestra una tarjeta de texto con estilo de marca.
+        </div>-->
+
+       <!-- <div class="callout">
+          <b>Ranking de prioridades:</b> combina estado de riesgo, % de avance faltante y cercanía a la visita MEN.
+        </div>-->
+
+        <div class="logo-tools">
+          <button class="btn" id="loadLogoPrimaryBtn">Cargar logo UCompensar</button>
+          <button class="btn" id="loadLogoSecondaryBtn">Cargar logo programa</button>
+          <button class="btn" id="clearLogosBtn">Limpiar logos</button>
+          <input id="logoPrimaryInput" type="file" accept="image/*" hidden>
+          <input id="logoSecondaryInput" type="file" accept="image/*" hidden>
+        </div>
+      <!--  <div class="callout">
+          <b>Tip:</b> si cargas logos aquí, quedan <b>embebidos en base64</b> y se guardan en este navegador (localStorage).
+          Esto mejora la exportación a PNG y evita depender de rutas.
+        </div>-->
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="card span-7">
+        <div class="toprow">
+          <h3>Tendencia de matrícula</h3>
+          <div class="tag"><span class="dot good"></span><span>Señal: <b id="enrollSignal">—</b></span></div>
+        </div>
+        <div class="chartBox">
+          <svg id="enrollSvg" viewBox="0 0 720 220" width="100%" height="100%"></svg>
+        </div>
+        <div class="chartLegend" id="enrollLegend"></div>
+      </div>
+
+      <div class="card span-5">
+        <div class="toprow">
+          <h3>Composición docente</h3>
+          <div class="tag"><span class="dot"></span><span>TC / MT / HC</span></div>
+        </div>
+        <div class="chartBox">
+          <svg id="mixSvg" viewBox="0 0 460 220" width="100%" height="100%"></svg>
+        </div>
+        <div class="chartLegend" id="mixLegend"></div>
+      </div>
+
+      <div class="card span-8">
+        <div class="toprow">
+          <h3>Balanced Scorecard</h3>
+          <div class="tag"><span class="dot good"></span><span>Promedio: <b id="scoreAvg">—</b></span></div>
+        </div>
+        <div id="scoreList"></div>
+        <div class="scoreHint small" style="margin-top:8px">
+          Recomendación: sostener >80% en Docencia y Éxito estudiantil; elevar Investigación e Internacionalización para ruta de acreditación.
+        </div>
+      </div>
+
+      <div class="card span-4">
+        <div class="toprow">
+          <h3>WAR ROOM MEN & Acreditación</h3>
+          <div class="tag"><span class="dot risk"></span><span>En riesgo: <b id="riskCount2">—</b></span></div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Tarea crítica</th>
+              <th>%</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="warBody"></tbody>
+        </table>
+
+        <div class="footer">
+          <div>Avance promedio: <b id="warAvg">—</b></div>
+          <div class="muted">Auto-refresh JSON</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================
+    // BRAND (Opción 1: Logo desde Google Drive "directo")
+    // Importante: el archivo en Drive debe estar en "Cualquier persona con el enlace puede ver".
+    // =========================================
+    const BRAND = {
+      institution: "UCompensar",
+      program: "Ingeniería de Software",
+      // ✅ Opción 1 (Drive directo)
+      logoPrimary: "https://drive.google.com/uc?export=view&id=1aJR_RAhywx1ginFE530fczN9IDMQca67",
+      logoSecondary: "",
+      subtitle: "Vista ejecutiva con KPIs, semáforo MEN, WAR ROOM y ranking de prioridades",
+      useLocalEmbeddedLogos: true,
+      palette: {}
+    };
+
+    let CONFIG = {
+      asOfISO: new Date().toISOString(),
+      students: 1250,
+      facultyTotal: 35,
+      retentionPct: 78,
+      menVisitISO: "2026-05-15",
+      accreditationProgressPct: 42,
+      accreditationHorizonYears: 3,
+      ratioTargetMax: 40,
+      ratioTargetGood: 35,
+      enrollmentTrend: [
+        { label:"M-11", value:1120 }, { label:"M-10", value:1135 }, { label:"M-9", value:1142 },
+        { label:"M-8", value:1160 },  { label:"M-7", value:1185 },  { label:"M-6", value:1210 },
+        { label:"M-5", value:1220 },  { label:"M-4", value:1235 },  { label:"M-3", value:1240 },
+        { label:"M-2", value:1248 },  { label:"M-1", value:1250 },  { label:"M", value:1250 }
+      ],
+      facultyMix: [
+        { label:"TC", value:10, key:"good" },
+        { label:"MT", value:8, key:"info" },
+        { label:"HC", value:17, key:"warn" }
+      ],
+      scorecard: [
+        { label:"Éxito estudiantil", value:74 },
+        { label:"Docencia", value:80 },
+        { label:"Investigación", value:55 },
+        { label:"Proyección social", value:62 },
+        { label:"Internacionalización", value:48 }
+      ],
+      warRoom: [
+        { task:"Malla y microcurrículos actualizados (8 sem)", progress:65, status:"warn" },
+        { task:"Evidencias de RA y evaluación", progress:52, status:"warn" },
+        { task:"Plan de mejoramiento y cierre de brechas", progress:40, status:"risk" },
+        { task:"Investigación / semilleros / producción", progress:58, status:"warn" },
+        { task:"COIL / clases espejo / movilidad", progress:35, status:"risk" }
+      ]
+    };
+
+    const DEFAULT_JSON = "dashboard-data.json";
+    const REFRESH_MS = 60000;
+
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => new Intl.NumberFormat("es-CO").format(n ?? 0);
+    const clamp = (x,a=0,b=100) => Math.max(a, Math.min(b, Number(x||0)));
+
+    const LS_KEYS = {
+      logoPrimary: "ucomp_dashboard_logoPrimary_base64",
+      logoSecondary: "ucomp_dashboard_logoSecondary_base64"
+    };
+
+    function toast(msg, kind="info"){
+      const el = $("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.borderColor = kind === "error" ? "rgba(220,38,38,.35)" : kind === "success" ? "rgba(22,163,74,.35)" : "rgba(15, 23, 42, .12)";
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function getStoredLogo(which){
+      try{
+        const key = which === "primary" ? LS_KEYS.logoPrimary : LS_KEYS.logoSecondary;
+        return localStorage.getItem(key) || "";
+      }catch(_){ return ""; }
+    }
+
+    function setStoredLogo(which, dataUrl){
+      try{
+        const key = which === "primary" ? LS_KEYS.logoPrimary : LS_KEYS.logoSecondary;
+        if (dataUrl) localStorage.setItem(key, dataUrl);
+        else localStorage.removeItem(key);
+      }catch(e){
+        toast("No fue posible guardar el logo en el navegador (localStorage).", "error");
+      }
+    }
+
+    function getEffectiveLogoSrc(which){
+      const explicit = which === "primary" ? BRAND.logoPrimary : BRAND.logoSecondary;
+      if (explicit) return explicit;
+      if (BRAND.useLocalEmbeddedLogos) return getStoredLogo(which);
+      return "";
+    }
+
+    async function fileToDataUrl(file){
+      return await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result || ""));
+        fr.onerror = () => reject(new Error("No se pudo leer la imagen"));
+        fr.readAsDataURL(file);
+      });
+    }
+
+    function getDataUrl(){
+      const qs = new URLSearchParams(location.search);
+      return qs.get("data") || DEFAULT_JSON;
+    }
+
+    function daysUntil(iso){
+      const now = new Date();
+      const d = new Date(String(iso).slice(0,10) + "T00:00:00");
+      const diff = d - now;
+      return Math.max(0, Math.ceil(diff / 86400000));
+    }
+
+    function statusForPct(p){
+      p = Number(p||0);
+      if (p >= 80) return "good";
+      if (p >= 60) return "warn";
+      return "risk";
+    }
+
+    function statusLabel(s){
+      if (s === "good") return "OK";
+      if (s === "warn") return "Atención";
+      return "Riesgo";
+    }
+
+    function setDotClass(el, status){
+      if (!el) return;
+      el.classList.remove("good","warn","risk");
+      if (status) el.classList.add(status);
+    }
+
+    function average(arr){
+      if (!arr.length) return 0;
+      return arr.reduce((a,b)=>a + Number(b||0), 0) / arr.length;
+    }
+
+    function applyBrand(){
+      document.title = `Dashboard CEO ${BRAND.institution} — ${BRAND.program}`;
+      $("subtitleBrand").textContent = BRAND.subtitle || $("subtitleBrand").textContent;
+
+      if (BRAND.palette && typeof BRAND.palette === "object"){
+        Object.entries(BRAND.palette).forEach(([k,v])=>{
+          if (k.startsWith("--") && v) document.documentElement.style.setProperty(k, String(v));
+        });
+      }
+
+      mountLogo("logoPrimaryBox", "logoPrimaryFallback", getEffectiveLogoSrc("primary"), `${BRAND.institution}`);
+      mountLogo("logoSecondaryBox", "logoSecondaryFallback", getEffectiveLogoSrc("secondary"), "Software");
+    }
+
+    // Chrome/Edge: referrerPolicy "no-referrer" ayuda con restricciones
+    function mountLogo(boxId, fallbackId, src, alt){
+      const box = $(boxId), fb = $(fallbackId);
+      if (!box || !fb) return;
+
+      [...box.querySelectorAll("img")].forEach(el => el.remove());
+      fb.style.display = "";
+
+      if (!src) return;
+
+      const img = new Image();
+      img.alt = alt;
+      img.decoding = "async";
+      img.loading = "eager";
+      img.referrerPolicy = "no-referrer";
+      img.crossOrigin = "anonymous";
+
+      img.onload = () => {
+        box.prepend(img);
+        fb.style.display = "none";
+      };
+      img.onerror = () => {
+        fb.style.display = "";
+      };
+
+      img.src = src;
+    }
+
+    async function handleLogoPick(which){
+      const input = which === "primary" ? $("logoPrimaryInput") : $("logoSecondaryInput");
+      if (!input || !input.files || !input.files[0]) return;
+      try{
+        const file = input.files[0];
+        const dataUrl = await fileToDataUrl(file);
+        setStoredLogo(which, dataUrl);
+        applyBrand();
+        toast(`Logo ${which === "primary" ? "UCompensar" : "programa"} cargado y embebido.`, "success");
+      }catch(e){
+        toast(String(e.message || e), "error");
+      }finally{
+        input.value = "";
+      }
+    }
+
+    function clearEmbeddedLogos(){
+      setStoredLogo("primary", "");
+      setStoredLogo("secondary", "");
+      applyBrand();
+      toast("Logos embebidos eliminados.", "success");
+    }
+
+    function updatePresentationButton(){
+      const btn = $("presentBtn");
+      if (!btn) return;
+      const isFull = !!document.fullscreenElement;
+      document.body.classList.toggle("presentation-mode", isFull || document.body.classList.contains("presentation-mode-manual"));
+      btn.textContent = (isFull || document.body.classList.contains("presentation-mode")) ? "Salir presentación" : "Modo presentación";
+    }
+
+    async function togglePresentationMode(){
+      try{
+        if (!document.fullscreenElement){
+          document.body.classList.remove("presentation-mode-manual");
+          await document.documentElement.requestFullscreen();
+          document.body.classList.add("presentation-mode");
+          toast("Modo presentación activado.", "success");
+        }else{
+          await document.exitFullscreen();
+          document.body.classList.remove("presentation-mode");
+          toast("Modo presentación desactivado.");
+        }
+      }catch(e){
+        document.body.classList.toggle("presentation-mode");
+        document.body.classList.toggle("presentation-mode-manual");
+        updatePresentationButton();
+        toast("Se activó modo presentación (sin pantalla completa).");
+      }
+    }
+
+    function ensureHtml2Canvas(){
+      return new Promise((resolve, reject) => {
+        if (window.html2canvas) return resolve(window.html2canvas);
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js";
+        s.async = true;
+        s.onload = () => window.html2canvas ? resolve(window.html2canvas) : reject(new Error("html2canvas no disponible"));
+        s.onerror = () => reject(new Error("No se pudo cargar html2canvas."));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function exportDashboardPNG(){
+      const target = $("dashboardCaptureRoot");
+      if (!target) return;
+      const btn = $("exportPngBtn");
+      const old = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "Exportando..."; }
+      try{
+        const h2c = await ensureHtml2Canvas();
+        const canvas = await h2c(target, {
+          backgroundColor: "#ffffff",
+          scale: Math.min(2, window.devicePixelRatio || 1.5),
+          useCORS: true,
+          logging: false,
+          windowWidth: Math.max(document.documentElement.clientWidth, target.scrollWidth),
+          windowHeight: Math.max(document.documentElement.clientHeight, target.scrollHeight)
+        });
+        const a = document.createElement("a");
+        const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+        a.download = `Dashboard_CEO_UCompensar_${stamp}.png`;
+        a.href = canvas.toDataURL("image/png");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast("PNG exportado correctamente.", "success");
+      }catch(e){
+        console.error(e);
+        toast("No se pudo exportar PNG. Si el logo falla, usa 'Cargar logo UCompensar' (embebido).", "error");
+      }finally{
+        if (btn) { btn.disabled = false; btn.textContent = old || "Exportar PNG"; }
+      }
+    }
+
+    async function loadExternalData(){
+      const url = getDataUrl();
+      $("dataUrlView").textContent = url;
+      try{
+        const r = await fetch(url, { cache:"no-store" });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        CONFIG = { ...CONFIG, ...data };
+        $("dataStatus").textContent = `OK (fuente: ${url})`;
+      }catch(e){
+        $("dataStatus").textContent = `Usando fallback (no se pudo leer JSON: ${e.message || e})`;
+      }
+    }
+
+    function computeMenState(){
+      const days = daysUntil(CONFIG.menVisitISO);
+      const war = Array.isArray(CONFIG.warRoom) ? CONFIG.warRoom : [];
+      const avgWar = average(war.map(x => Number(x.progress || 0)));
+      const riskCount = war.filter(x => x.status === "risk").length;
+      const warnCount = war.filter(x => x.status === "warn").length;
+
+      let score = 0;
+      score += avgWar * 0.55;
+      score += clamp(CONFIG.accreditationProgressPct) * 0.20;
+      score += clamp(CONFIG.retentionPct) * 0.10;
+      score += clamp(100 - Math.max(0, (35 - days) * 2.2)) * 0.15;
+      score -= riskCount * 7;
+      score -= warnCount * 2;
+      score = clamp(Math.round(score));
+
+      let state = "green";
+      if (score < 75 || riskCount >= 2 || (days <= 30 && avgWar < 70)) state = "yellow";
+      if (score < 55 || riskCount >= 3 || (days <= 15 && avgWar < 65)) state = "red";
+
+      let reason = `Promedio WAR ROOM ${Math.round(avgWar)}%, ${riskCount} riesgo(s), ${days} días para MEN.`;
+      if (state === "green") reason = `Condición favorable: ${reason}`;
+      if (state === "yellow") reason = `Atención ejecutiva: ${reason}`;
+      if (state === "red") reason = `Riesgo alto: ${reason}`;
+
+      return { score, state, reason, days, riskCount };
+    }
+
+    function renderMenSemaphore(){
+      const m = computeMenState();
+
+      $("lampRed").classList.remove("on","red");
+      $("lampYellow").classList.remove("on","yellow");
+      $("lampGreen").classList.remove("on","green");
+      if (m.state === "red") $("lampRed").classList.add("on","red");
+      if (m.state === "yellow") $("lampYellow").classList.add("on","yellow");
+      if (m.state === "green") $("lampGreen").classList.add("on","green");
+
+      const map = {
+        green: ["VERDE — En control", "good"],
+        yellow: ["AMARILLO — Atención", "warn"],
+        red: ["ROJO — Intervención inmediata", "risk"]
+      };
+      $("menStateLabel").textContent = map[m.state][0];
+      $("menStateReason").textContent = m.reason;
+      $("menScore").textContent = String(m.score);
+      return m;
+    }
+
+    function buildPriorityRanking(){
+      const days = daysUntil(CONFIG.menVisitISO);
+      const urgencyFactor = days <= 45 ? 1.2 : 1.0;
+
+      const rows = (CONFIG.warRoom || []).map((t, idx) => {
+        const progress = clamp(Number(t.progress || 0));
+        const status = String(t.status || "").toLowerCase();
+        const statusWeight = status === "risk" ? 35 : status === "warn" ? 18 : 6;
+        const gapWeight = (100 - progress) * 0.7;
+        const timeWeight = days <= 30 ? 20 : days <= 60 ? 10 : 4;
+        const score = Math.round((statusWeight + gapWeight + timeWeight) * urgencyFactor);
+
+        return { idx, task: t.task || `Tarea ${idx+1}`, progress, status, priorityScore: score };
+      }).sort((a,b) => b.priorityScore - a.priorityScore);
+
+      return rows;
+    }
+
+    function renderPriorityRanking(){
+      const host = $("priorityList");
+      host.innerHTML = "";
+      const items = buildPriorityRanking().slice(0,5);
+
+      items.forEach((x, i) => {
+        const el = document.createElement("div");
+        el.className = "priority-item";
+        el.innerHTML = `
+          <div class="top">
+            <div style="display:flex; gap:8px; min-width:0">
+              <div class="rank">${i+1}</div>
+              <div class="name">${x.task}</div>
+            </div>
+            <div class="score">P${x.priorityScore}</div>
+          </div>
+          <div class="priority-meta">
+            <span class="chip"><span class="dot ${x.status}"></span>${statusLabel(x.status)}</span>
+            <span class="chip">Avance <b style="color:var(--uc-ink)">${x.progress}%</b></span>
+          </div>
+          <div class="bar"><i style="width:${clamp(100 - x.progress)}%"></i></div>
+        `;
+        host.appendChild(el);
+      });
+
+      if (!items.length){
+        host.innerHTML = `<div class="muted small">Sin tareas en <code>warRoom</code>.</div>`;
+      }
+    }
+
+    function renderKPIs(){
+      $("asof").textContent = "Corte: " + new Date(CONFIG.asOfISO || new Date().toISOString()).toLocaleString("es-CO");
+      $("kpiStudents").textContent = fmt(CONFIG.students);
+      $("kpiFaculty").textContent = fmt(CONFIG.facultyTotal);
+      $("kpiRetention").textContent = clamp(CONFIG.retentionPct) + "%";
+      $("kpiAccProgress").textContent = clamp(CONFIG.accreditationProgressPct) + "%";
+
+      const ratio = CONFIG.facultyTotal ? (Number(CONFIG.students)/Number(CONFIG.facultyTotal)) : 0;
+      $("kpiRatio").textContent = ratio.toFixed(1);
+
+      let label = "En control", status = "good";
+      if (ratio > (CONFIG.ratioTargetMax ?? 40)){ label = "Riesgo de calidad"; status = "risk"; }
+      else if (ratio > (CONFIG.ratioTargetGood ?? 35)){ label = "Vigilancia"; status = "warn"; }
+      $("ratioLabel").textContent = label;
+      setDotClass($("ratioDot"), status);
+
+      const menDate = new Date(String(CONFIG.menVisitISO).slice(0,10) + "T00:00:00");
+      $("menDate").textContent = isNaN(menDate) ? "—" : menDate.toLocaleDateString("es-CO", {year:"numeric", month:"long", day:"numeric"});
+      $("menDays").textContent = fmt(daysUntil(CONFIG.menVisitISO));
+
+      const war = CONFIG.warRoom || [];
+      const riskCount = war.filter(x => x.status === "risk").length;
+      $("criticalCount").textContent = fmt(war.length);
+      $("riskCount").textContent = fmt(riskCount);
+      $("riskCount2").textContent = fmt(riskCount);
+    }
+
+    function renderEnrollmentChart(){
+      const svg = $("enrollSvg");
+      svg.innerHTML = "";
+      const W=720,H=220,pL=36,pR=12,pT=16,pB=28, iW=W-pL-pR, iH=H-pT-pB;
+      const series = (CONFIG.enrollmentTrend || []).slice(-12);
+      if (series.length < 2) return;
+
+      const data = series.map(d => Number(d.value || 0));
+      const minV = Math.min(...data), maxV = Math.max(...data), range = Math.max(1, maxV-minV);
+
+      for(let i=0;i<=4;i++){
+        const y = pT + (iH*i/4);
+        svg.insertAdjacentHTML("beforeend", `<line x1="${pL}" y1="${y}" x2="${W-pR}" y2="${y}" stroke="rgba(15, 23, 42, .08)" />`);
+      }
+
+      const pts = series.map((d,i)=>{
+        const x = pL + iW*(i/(series.length-1));
+        const y = pT + iH*(1 - ((Number(d.value||0)-minV)/range));
+        return {x,y,label:String(d.label),value:Number(d.value||0)};
+      });
+
+      const dPath = pts.map((p,i)=>`${i?'L':'M'} ${p.x} ${p.y}`).join(" ");
+      svg.insertAdjacentHTML("beforeend", `
+        <defs>
+          <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="rgba(255,106,0,.95)"/>
+            <stop offset="100%" stop-color="rgba(255,138,61,.95)"/>
+          </linearGradient>
+        </defs>
+        <path d="${dPath}" fill="none" stroke="url(#lineGrad)" stroke-width="3"/>
+        <path d="${dPath} L ${W-pR} ${pT+iH} L ${pL} ${pT+iH} Z" fill="rgba(255,106,0,.10)" />
+      `);
+
+      pts.forEach(p=>{
+        svg.insertAdjacentHTML("beforeend", `
+          <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="rgba(255,106,0,.95)" stroke="rgba(15, 23, 42, .10)" stroke-width="2">
+            <title>${p.label}: ${p.value}</title>
+          </circle>
+        `);
+      });
+
+      const step = Math.ceil(series.length/6);
+      pts.forEach((p,i)=>{
+        if (i % step === 0 || i === pts.length-1){
+          svg.insertAdjacentHTML("beforeend", `<text x="${p.x}" y="${H-10}" text-anchor="middle" font-size="11" fill="rgba(91,100,117,.95)">${p.label}</text>`);
+        }
+      });
+      svg.insertAdjacentHTML("beforeend", `
+        <text x="${pL-8}" y="${pT+10}" text-anchor="end" font-size="11" fill="rgba(91,100,117,.95)">${fmt(maxV)}</text>
+        <text x="${pL-8}" y="${pT+iH}" text-anchor="end" font-size="11" fill="rgba(91,100,117,.95)">${fmt(minV)}</text>
+      `);
+
+      const first = pts[0].value, last = pts.at(-1).value;
+      const pct = first ? ((last-first)/first)*100 : 0;
+      let signal = "Estable";
+      if (pct > 1.5) signal = `Crecimiento +${pct.toFixed(1)}%`;
+      if (pct < -1.5) signal = `Descenso ${pct.toFixed(1)}%`;
+      $("enrollSignal").textContent = signal;
+
+      $("enrollLegend").innerHTML = `
+        <div class="legendItem"><span class="sw"></span> Matrícula (línea)</div>
+        <div class="legendItem"><span class="sw good"></span> Señal (verde)</div>
+      `;
+    }
+
+    function renderMixChart(){
+      const svg = $("mixSvg");
+      svg.innerHTML = "";
+      const mix = (CONFIG.facultyMix || []).slice(0);
+      const total = Math.max(1, mix.reduce((a,b)=>a + Number(b.value || 0), 0));
+      const cx=120, cy=110, r=72;
+      const colors = {
+        good:"rgba(22,163,74,.95)",
+        info:"rgba(255,106,0,.95)",
+        warn:"rgba(245,158,11,.95)",
+        risk:"rgba(220,38,38,.95)",
+        gray:"rgba(100,116,139,.75)"
+      };
+      let start = -Math.PI/2;
+      mix.forEach(seg=>{
+        const frac = Number(seg.value || 0)/total;
+        const end = start + frac*Math.PI*2;
+        const x1 = cx + r*Math.cos(start), y1 = cy + r*Math.sin(start);
+        const x2 = cx + r*Math.cos(end), y2 = cy + r*Math.sin(end);
+        const large = frac > .5 ? 1 : 0;
+        const path = `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`;
+        const k = seg.key || "gray";
+        svg.insertAdjacentHTML("beforeend", `<path d="${path}" fill="${colors[k] || colors.gray}"><title>${seg.label}: ${seg.value}</title></path>`);
+        start = end;
+      });
+      svg.insertAdjacentHTML("beforeend", `
+        <circle cx="${cx}" cy="${cy}" r="${r*.58}" fill="#ffffff" stroke="rgba(15, 23, 42, .10)"/>
+        <text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="18" font-weight="800" fill="#0b1a33">${fmt(total)}</text>
+        <text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="11" fill="rgba(91,100,117,.95)">docentes</text>
+      `);
+
+      const x0 = 230, y0 = 66;
+      mix.forEach((seg,i)=>{
+        const y = y0 + i*34;
+        const c = colors[seg.key] || colors.gray;
+        svg.insertAdjacentHTML("beforeend", `
+          <rect x="${x0}" y="${y-10}" width="10" height="10" rx="3" fill="${c}"></rect>
+          <text x="${x0+18}" y="${y}" font-size="12.5" fill="#0b1a33">${seg.label} <tspan fill="rgba(91,100,117,.95)">(${seg.value})</tspan></text>
+        `);
+      });
+
+      $("mixLegend").innerHTML = `
+        <div class="legendItem"><span class="sw good"></span> TC</div>
+        <div class="legendItem"><span class="sw"></span> MT</div>
+        <div class="legendItem"><span class="sw warn"></span> HC</div>
+      `;
+    }
+
+    function renderScorecard(){
+      const host = $("scoreList");
+      host.innerHTML = "";
+      const list = (CONFIG.scorecard || []).slice(0);
+      const avg = average(list.map(x => Number(x.value || 0)));
+      $("scoreAvg").textContent = Math.round(avg) + "%";
+
+      list.forEach(item=>{
+        const v = clamp(item.value);
+        const s = statusForPct(v);
+        const row = document.createElement("div");
+        row.className = "scoreRow";
+        row.innerHTML = `
+          <div class="label">${item.label}</div>
+          <div class="bar"><i style="width:${v}%"></i></div>
+          <div class="pct"><span class="status ${s}"><i></i>${v}%</span></div>
+        `;
+        host.appendChild(row);
+      });
+    }
+
+    function renderWarRoom(){
+      const body = $("warBody");
+      body.innerHTML = "";
+      const items = (CONFIG.warRoom || []).slice(0);
+      const avg = average(items.map(x => Number(x.progress || 0)));
+      $("warAvg").textContent = Math.round(avg) + "%";
+
+      items.forEach(t=>{
+        const p = clamp(t.progress);
+        const s = t.status || statusForPct(p);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><div style="font-weight:700">${t.task}</div></td>
+          <td style="font-family:var(--mono)">${p}%</td>
+          <td><span class="status ${s}"><i></i>${statusLabel(s)}</span></td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function syncInputs(){
+      $("inpStudents").value = Number(CONFIG.students || 0);
+      $("inpFaculty").value = Number(CONFIG.facultyTotal || 0);
+      $("inpMen").value = String(CONFIG.menVisitISO || "").slice(0,10);
+    }
+
+    function applyInputs(){
+      CONFIG.students = Math.max(0, Number($("inpStudents").value || CONFIG.students || 0));
+      CONFIG.facultyTotal = Math.max(0, Number($("inpFaculty").value || CONFIG.facultyTotal || 0));
+      CONFIG.menVisitISO = $("inpMen").value || CONFIG.menVisitISO;
+      CONFIG.asOfISO = new Date().toISOString();
+      if (CONFIG.enrollmentTrend?.length) CONFIG.enrollmentTrend[CONFIG.enrollmentTrend.length-1].value = CONFIG.students;
+      renderAll();
+    }
+
+    function toggleThemeContrast(){
+      const current = getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
+      if (current === 'rgba(15, 23, 42, .12)'){
+        document.documentElement.style.setProperty('--line', 'rgba(15, 23, 42, .18)');
+      } else {
+        document.documentElement.style.setProperty('--line', 'rgba(15, 23, 42, .12)');
+      }
+    }
+
+    function renderAll(){
+      renderKPIs();
+      renderMenSemaphore();
+      renderPriorityRanking();
+      renderEnrollmentChart();
+      renderMixChart();
+      renderScorecard();
+      renderWarRoom();
+      syncInputs();
+    }
+
+    async function refreshData(){
+      await loadExternalData();
+      renderAll();
+    }
+
+    async function init(){
+      applyBrand();
+      updatePresentationButton();
+      await refreshData();
+      setInterval(refreshData, REFRESH_MS);
+    }
+
+    $("applyBtn").addEventListener("click", applyInputs);
+    $("refreshBtn").addEventListener("click", refreshData);
+    $("themeBtn").addEventListener("click", toggleThemeContrast);
+    $("presentBtn").addEventListener("click", togglePresentationMode);
+    $("exportPngBtn").addEventListener("click", exportDashboardPNG);
+
+    $("loadLogoPrimaryBtn").addEventListener("click", () => $("logoPrimaryInput").click());
+    $("loadLogoSecondaryBtn").addEventListener("click", () => $("logoSecondaryInput").click());
+    $("logoPrimaryInput").addEventListener("change", () => handleLogoPick("primary"));
+    $("logoSecondaryInput").addEventListener("change", () => handleLogoPick("secondary"));
+    $("clearLogosBtn").addEventListener("click", clearEmbeddedLogos);
+
+    document.addEventListener("fullscreenchange", updatePresentationButton);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F11") return;
+      if (e.key.toLowerCase() === "p" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        togglePresentationMode();
+      }
+    });
+
+    init();
+  </script>
+
+  <div class="presentation-pill" id="presentationHint"><span class="dot good"></span><span>Modo presentación activo</span></div>
+  <div class="toast" id="toast"></div>
+</body>
+</html>
